@@ -1,13 +1,17 @@
 # Night Shift
 
-Night Shift runs your coding-agent pipeline as a flow that you draw. It runs on your own computers while you sleep. You wake up to pull requests and a short list of decisions that need you.
+Stop babysitting your agents. Draw once how your agents and you work together. Night Shift runs it on your own computers, day and night, and asks you only what needs you.
 
-This wiki is the user guide. It tells you how to install Night Shift, draw flows, schedule nights, and answer what waits for you.
+In a flow, work climbs a ladder: a cheap agent tries, a strong agent rescues it, and you are the last rung. Choices climb too: a rule, a decision model, a large model, and then you.
+
+This wiki is the user guide. It tells you how to install Night Shift, draw flows, run them, and answer what waits for you.
 
 | Page | What is in it |
 | --- | --- |
 | [Get started](Get-started) | Install the desktop app, the Docker image, or a clone. Add a project and run a starter flow. |
 | [Flows and nodes](Flows-and-nodes) | Outcomes, cascades, every node type, templates, Sections, kits, and starter flows. |
+| [Community flows](Community-flows) | Flows that people share: what each one needs, how to import one, and how to share yours. |
+| [Ideas](Ideas) | Flows that nobody has built yet. Build one and share it. |
 | [Agents and profiles](Agents-and-profiles) | The coding agents that Night Shift runs, profiles, backups, CLI tools, and connections. |
 | [Runs and schedules](Runs-and-schedules) | Start a run, schedule a night, start a flow from a webhook, and resume a run. |
 | [Gates and the inbox](Gates-and-the-inbox) | Gates, Asks, deadlines, files in an answer, and the Daily digest. |

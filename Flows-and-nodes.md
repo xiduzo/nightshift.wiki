@@ -106,7 +106,7 @@ Two or more edges on one outcome run their branches at once. A Join waits for th
 *   **Issues** at the bottom of the canvas lists the errors and warnings of the flow.
 *   **Revisions.** Every save is a revision. You see who saved what, and from which computer. You can restore an earlier revision.
 
-Night Shift keeps your flows. A team repository needs no Night Shift files. To move a flow, export it and import it in another project.
+Night Shift keeps your flows. A team repository needs no Night Shift files. To move a flow, export it and import it in another project. The import asks which of your profiles takes each agent of the flow.
 
 ## Build a flow with an agent
 
@@ -142,20 +142,20 @@ The knowledge kits are on the [Knowledge](Knowledge#sources) page.
 
 ## Starter flows
 
-When you add a project, Night Shift saves these flows into it. Change them to fit the project. A flow that calls another flow needs that flow in the project too.
+When you add a project, Night Shift saves these flows into it, with the flows they call. You choose which of your agents runs each part. Change them to fit the project.
 
 <!-- generated:starters: bun run docs:reference writes this table from the code. Do not edit it here. -->
 
 | Flow | Does | Inputs |
 | --- | --- | --- |
-| `implement-and-check` | An agent builds a task, and a check proves it after each try. Sonnet tries up to 3 times, each try with the last failure. Then Opus tries. | `task`, `check` (default `bun test`) |
-| `build-task` | Builds and checks one task of a plan. plan-and-build runs it once for each task. | `item`, `check` (default `bun test`) |
-| `plan-and-build` | An agent splits your goal into small tasks. Night Shift builds and checks each task on top of the one before. An agent then reviews the result. | `goal`, `check` (default `bun test`) |
-| `review-pr` | An agent reviews a pull request. You read the review, and Night Shift posts it on GitHub when you agree. | `pr` |
-| `edit-file` | An agent applies an instruction to one file. per-file runs it once for each file. | `item`, `instruction` |
+| `implement-and-check` | An agent builds a task, and a check proves it after each try. Sonnet tries up to 3 times, each try with the last failure. Then Opus tries. | `task`, `check` |
+| `plan-and-build` | An agent splits your goal into small tasks. Night Shift builds and checks each task on top of the one before. An agent then reviews the result. It comes with `build-task`. | `goal`, `check` |
 | `review-learnings` | Asks you about what agents proposed to learn about the project. What you keep goes into its knowledge, and agents read it in later runs. Schedule it, or run it from the Knowledge page. | none |
-| `per-file` | An agent applies the same instruction to each file that matches a glob. Night Shift then commits all changes at once. | `glob` (default `src/**/*.ts`), `instruction` |
+| `per-file` | An agent applies the same instruction to each file that matches a glob. Night Shift then commits all changes at once. It comes with `edit-file`. | `glob`, `instruction` |
+| `watch-logs` | Finds new errors in your logs without a model. An agent looks for the cause, and you decide if an agent fixes it. | `logs`, `pattern` (default `error\|exception\|fatal\|panic`), `check` |
+| `scout-and-pick` | An agent finds candidates for a topic, and you pick one. Another agent writes a report on it to the project's knowledge, for agents to read later. | `topic`, `count` (default `3`) |
+| `draft-slides` | An agent drafts a slide deck, and you keep it or ask for changes. Night Shift commits the deck you keep. | `source`, `file` (default `slides.md`) |
 
 <!-- /generated:starters -->
 
-To add a starter later, import its file from [packages/flows/src/starters/flows/](https://github.com/xiduzo/nightshift/tree/main/packages/flows/src/starters/flows).
+To add a starter later, import its file from [packages/flows/src/starters/flows/](https://github.com/xiduzo/nightshift/tree/main/packages/flows/src/starters/flows). A flow that calls another flow needs that flow in the project too.

@@ -2,6 +2,8 @@
 
 *   [Get started](Get-started)
 *   [Flows and nodes](Flows-and-nodes)
+*   [Community flows](Community-flows)
+*   [Ideas](Ideas)
 *   [Agents and profiles](Agents-and-profiles)
 *   [Runs and schedules](Runs-and-schedules)
 *   [Gates and the inbox](Gates-and-the-inbox)
