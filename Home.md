@@ -14,7 +14,7 @@ This wiki is the user guide. It tells you how to install Night Shift, draw flows
 | [Ideas](Ideas) | Flows that nobody has built yet. Build one and share it. |
 | [Agents and profiles](Agents-and-profiles) | The coding agents that Night Shift runs, profiles, backups, CLI tools, and connections. |
 | [Runs and schedules](Runs-and-schedules) | Start a run, schedule a night, start a flow from a webhook, and resume a run. |
-| [Gates and the inbox](Gates-and-the-inbox) | Gates, Asks, deadlines, files in an answer, and the Daily digest. |
+| [Gates and the inbox](Gates-and-the-inbox) | Gates, Asks, deadlines, and files in an answer. |
 | [Knowledge](Knowledge) | The files that agents read besides the code, and how to fill them. |
 | [Computers and Hosts](Computers-and-Hosts) | Pair your computers with a Host. Spaces, Offers, and secrets. |
 | [Phone app](Phone-app) | Watch the night and answer Gates from your phone. |
