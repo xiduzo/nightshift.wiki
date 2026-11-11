@@ -1,33 +1,33 @@
 # Agents and profiles
 
-An Agent node names the coding agent that it runs on. Agents run with your own CLI logins. One flow can mix them.
+An Agent node names the agent that it runs on. Agents run with your own CLI logins. One flow can mix them.
 
 ## Agents
 
 <!-- generated:harnesses: bun run docs:reference writes this table from the code. Do not edit it here. -->
 
-| Agent | Login and model | Night Shift's own tools | Where your code goes |
+| Agent | Login and model | Night Shift's own tools | Where your files go |
 | --- | --- | --- | --- |
-| **Claude Code** | Uses your Claude login. Model: an alias such as sonnet, or a full model id. | Yes | Prompts and your project's code go to Anthropic under your Claude login. |
-| **OpenCode** | Needs OpenCode 1.x. Version 2.x does not work yet. Model: provider/model. | Yes | Prompts and code go to the model provider set in OpenCode. |
-| **Codex** | Not fully tested yet. Uses your Codex login. | Yes | Prompts and code go to OpenAI under your Codex login. |
-| **Grok Build** | Not fully tested yet. Run grok login once to use your Grok login. | No | Prompts and code go to xAI under your Grok login. |
-| **GitHub Copilot** | Not fully tested yet. Uses your GitHub login. Model default: the model set in Copilot. | Yes | Prompts and code go to GitHub Copilot under your GitHub login. |
-| **Gemini CLI** | Not fully tested yet. Uses your Gemini CLI login. Model default: the model set in Gemini CLI. | Yes | Prompts and code go to Google under your Gemini CLI login. |
-| **Cursor** | Not fully tested yet. Run agent login once to use your Cursor login. | Yes | Prompts and code go to Cursor under your Cursor login. |
-| **pi** | Needs pi 0.81 or later. Model: provider/model, for example ollama/qwen3-coder:latest. | No | Prompts and code go to the model provider set in pi. With a local model, they stay on this computer. |
+| **Claude Code** | Uses your Claude login. Model: an alias such as sonnet, or a full model id. | Yes | Prompts and your project's files go to Anthropic under your Claude login. |
+| **OpenCode** | Needs OpenCode 1.x. Version 2.x does not work yet. Model: provider/model. | Yes | Prompts and project files go to the model provider set in OpenCode. |
+| **Codex** | Not fully tested yet. Uses your Codex login. | Yes | Prompts and project files go to OpenAI under your Codex login. |
+| **Grok Build** | Not fully tested yet. Run grok login once to use your Grok login. | No | Prompts and project files go to xAI under your Grok login. |
+| **GitHub Copilot** | Not fully tested yet. Uses your GitHub login. Model default: the model set in Copilot. | Yes | Prompts and project files go to GitHub Copilot under your GitHub login. |
+| **Gemini CLI** | Not fully tested yet. Uses your Gemini CLI login. Model default: the model set in Gemini CLI. | Yes | Prompts and project files go to Google under your Gemini CLI login. |
+| **Cursor** | Not fully tested yet. Run agent login once to use your Cursor login. | Yes | Prompts and project files go to Cursor under your Cursor login. |
+| **pi** | Needs pi 0.81 or later. Model: provider/model, for example ollama/qwen3-coder:latest. | No | Prompts and project files go to the model provider set in pi. With a local model, they stay on this computer. |
 
 <!-- /generated:harnesses -->
 
-Every real night so far runs on Claude Code. pi is verified with an Ollama model.
+All real work so far runs on Claude Code. pi is verified with an Ollama model.
 
-"Night Shift's own tools" are the tools that Night Shift gives a session, such as knowledge search. An agent without them still works on the code.
+"Night Shift's own tools" are the tools that Night Shift gives a session, such as knowledge search. An agent without them still works on the project files.
 
 Any other agent that speaks the Agent Client Protocol works too. Add it on the Agents page as a custom agent, with its command, for example `goose acp`.
 
 ## Profiles
 
-A profile holds an agent's setup under one name: the agent, the model, the effort, and the permission mode. A Model Profile holds the model of a Decision or a Value. You make profiles on the Agents page of each computer.
+A profile holds an agent's setup under one name: the agent, the model, the effort, and the permission mode. A Model Profile holds the [decider](Flows-and-nodes#deciders) and the model of a Decision or a Value. Deciders include TypeSafe Jev, OpenAI Decisions, and Ollama on this computer. You make profiles on the Agents page of each computer.
 
 A profile belongs to its computer. A node names the profile and its computer, for example "builder on LE2316". Night Shift never looks for a profile of the same name on another computer.
 
@@ -35,7 +35,7 @@ A Model Profile can name an address, for a model on your own server. See [A mode
 
 ### Permission modes
 
-An unattended night needs **Auto**. Auto approves safe actions, such as tests, reads, and edits, and blocks risky ones.
+A run without you needs **Auto**. Auto approves safe actions, such as tests, reads, and edits, and blocks risky ones.
 
 **Accept edits** and **Ask for each tool** cannot run shell commands, such as `git commit`, when nobody is there to approve them. The flow editor warns about an Agent node whose profile uses one of these modes.
 
