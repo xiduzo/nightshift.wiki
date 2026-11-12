@@ -24,7 +24,9 @@ A test run is a run that you start from the flow editor with pinned or skipped n
 *   These steps have no transcript, take no time and cost nothing. The other steps run for real.
 *   A test run keeps nothing for the next run. It writes no kept variables, and Since last run does not remember what it saw.
 
-A test run counts only in **Spend**, on Home, on the project page and in the details of a flow. Runs, Finished, Needed you, Failed, Latest reports and [Flow health](#flow-health) leave it out. A try does not change how your flows look.
+A test run counts only in **Spend**, on Home, on the project page and in the details of a flow. Runs, Finished, Needed you, Failed, Latest reports and [Flow health](#flow-health) leave it out. The icon of a project in the sidebar leaves it out too. A try does not change how your flows look.
+
+While a test run runs, **Running now** on Home shows it with its **Test run** badge. The `list_runs` and `get_run` tools tell an agent which run is a test run. See [Terminal and MCP](Terminal-and-MCP).
 
 ## The report of a run
 
@@ -104,7 +106,7 @@ A computer that goes offline does not end the run:
 
 Flow health shows, for each flow, where its work landed, its runs per day, their cost against the median, why runs failed, and its metrics. Click a flow to open its details. Flow health leaves [test runs](#test-runs) out. **Total spent** in the details of a flow counts them, and says how many.
 
-**Where the work landed** comes first. One bar shows the work: what agents, subflows and models made, and your answers to an Ask. One bar shows the choices: the Decisions. Each part of a bar is a rung:
+**Where the work landed** comes first. One bar shows the work: what agents and models made, in the flow and in the subflows it calls, and your answers to an Ask. A subflow with a cascade counts once, on the tier that held. One bar shows the choices: the Decisions. Each part of a bar is a rung:
 
 *   a tier of a cascade, such as Sonnet or Opus, or the agent or decider of a node without one,
 *   **Rule**, when a rule made the choice,

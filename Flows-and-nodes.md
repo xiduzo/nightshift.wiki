@@ -29,7 +29,7 @@ flowchart LR
 | Node | Does |
 | --- | --- |
 | **Agent** | Runs one agent session with a prompt, and optionally a skill. Ends with an outcome and, if you ask, data that matches a JSON schema. It can ask you a question and continue the same session with your answer. |
-| **Command** | Runs a shell command in the project, for example `curl` to call an API, or the tests. Its exit code picks the outcome. |
+| **Command** | Runs a shell command in the project, for example a CLI or a script. Its exit code picks the outcome. |
 | **Tool** | Calls one tool of an MCP server with typed arguments. No model in the loop. |
 | **Web request** | Sends one request to a web address and gives the answer as data: its status, headers and body. No shell and no project folder. |
 | **Decision** | Picks one of its options. A person picks it in a **Gate**, a rule picks it in a **Branch**, or a model picks it. |
@@ -57,6 +57,8 @@ flowchart LR
 ### Cascade
 
 A step can climb a **cascade**. It tries the first tier, and moves up when a try does not hold. Each tier has a number of tries. Each try gets the failure of the try before. A new tier starts a new session. The last tier can be you.
+
+The prompt of a step with a cascade can read its try: `{{cascade.tier}}`, `{{cascade.try}}` and `{{cascade.previous}}`. Nodes and inputs cannot use the name `cascade`.
 
 The `implement-and-check` starter is one Agent with a cascade. Sonnet tries up to 3 times, then Opus. After each try, the check runs. A try holds only when the check passes.
 
@@ -92,6 +94,8 @@ On a Host, a Web request reaches public addresses only. To let it reach the Host
 | A person | **Gate** | You pick an option in the inbox or on the phone. A deadline picks an option for you when nobody answers in time. |
 | A rule | **Branch** | It takes the first option whose JSONata rule holds. |
 | A model | **Decision** | A [decider](#deciders) picks an option, with its confidence. |
+
+Inside a filter of a rule, a name reads a key of each item. To read a node, an input or a variable there, start with `$$`: `tasks[p > $$.vars.limit]`.
 
 ### Deciders
 
@@ -155,7 +159,7 @@ A **Service** starts a process for the next steps and stops it when the run leav
 A **Since last run** node remembers what it saw. The next run gets only what is new or changed.
 
 *   **A list.** Give it a list, such as `{{feed.data.items}}`, and the key of an item, such as `link`. An item with a key it never saw is new. An item with other fields than last time is changed. **Compare** sets the fields that count.
-*   **A value.** Give it one value, such as `{{price.data.usd}}`. A rule over `previous` and `current` says when it changed: `current > 100 and previous <= 100`. Without a rule, any change counts.
+*   **A value.** Give it one value, such as `{{price.data.usd}}`. A rule over `previous` and `current` says when it changed: `current > 100 and previous <= 100`. Without a rule, any change counts. Nodes and inputs cannot use these two names.
 *   **Outcomes.** `new` when anything is new, else `changed`, else `same`. Each one ends the run when no edge leaves on it.
 *   **Data.** `{{fresh.data.new}}` and `{{fresh.data.changed}}` hold the items. `first_run` is true when it remembered nothing yet.
 *   **The first run.** On its first run, everything is new. Set **First run** to **Nothing is new** to only remember what is there.
@@ -195,10 +199,11 @@ Data has a shape: text, a number, yes or no, a choice, a file, a list, or a reco
 
 When a template reads a field that the shape does not have, such as `{{planner.data.taks}}`, the editor shows a warning. The run still starts.
 
-You do not have to write a shape. When a node has none, Night Shift takes it from the first run that gives data. The editor marks it **Inferred from a run**.
+You do not have to write a shape. When a node has none, Night Shift takes it from the first run that gives data. A flow output without a type gets one from the first run that calls the flow. The editor marks it **Inferred from a run**.
 
 *   **Confirm** keeps the shape as it is. An edit or an applied **Suggest** confirms it too.
 *   A shape that you wrote or confirmed holds every run. When the data does not fit, an Agent, a Command, a Tool, or a Web request stops with an error. A Value or a Convert ends on `fail`.
+*   When a flow output does not fit the type that you set, the Subflow node that called the flow stops with an error. A Subflow that runs once per item fails only that item. An empty output fits every type.
 *   An inferred shape only warns. The run shows the warning and goes on.
 *   A Tool takes the shape that its MCP server gives for the tool's answer, marked as inferred.
 *   A kit and a **Quick run** keep no shape.
@@ -215,7 +220,7 @@ An Agent, a Command or a Value scores the run with `scores` in its data: `{"scor
 
 *   **Add a node.** Click the canvas and press **Tab**, or double-click an empty spot of the canvas. Type what you need, such as "http", "approve" or "csv", and pick a node. The buttons on the left of the canvas add nodes too. The first one opens the same search. Drag any other one to place it.
 *   **Families.** The nodes are in families by their role, each with its own color: **Do** (Agent, Command, Tool, Web request), **Decide** (Gate, Branch), **Shape** (Value, the Value presets, Since last run, Convert), **Hold** (Wait, Lease, Service), and **Compose** (Subflow, Join, End).
-*   **Kits.** The same search finds the kits, each in its family and marked **Kit**. **My kits** comes last. It lists the flows that another flow already runs, also in the other projects of your Space. Pick a flow of another project, and Night Shift copies it into this project first.
+*   **Kits.** The same search finds the kits, each in its family and marked **Kit**. **My kits** comes last. It lists the flows that another flow already runs, also in the other projects of your Space. Pick a flow of another project, and Night Shift copies it into this project first. In a project without a folder, you cannot pick a kit or a flow that needs a folder.
 *   **Takes a value.** A Branch, a Value, a Value preset, Since last run and Convert take a value. Select a node first, then add one of them. It goes after that node and reads its output. An edge comes from the first outcome of that node, if that outcome has no edge yet.
 *   **Last output.** After the first run of the flow, each node shows what it gave in the newest run, in one line at its bottom. A node that runs now shows **Running**. A node that the run did not reach shows **Not in the last run**. The **Results** tab of the node shows each output field, with its shape. **Open the run** opens that run at the step. When you change the node after that run, the tab says so. The template variables also show their values from the newest run.
 *   **Data links.** Select a node to see dotted lines to the nodes it reads and the nodes that read it. The label on a line names what it reads, such as `data.tasks`.
