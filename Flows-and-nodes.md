@@ -31,14 +31,17 @@ flowchart LR
 | **Agent** | Runs one agent session with a prompt, and optionally a skill. Ends with an outcome and, if you ask, data that matches a JSON schema. It can ask you a question and continue the same session with your answer. |
 | **Command** | Runs a shell command in the project, for example `curl` to call an API, or the tests. Its exit code picks the outcome. |
 | **Tool** | Calls one tool of an MCP server with typed arguments. No model in the loop. |
+| **Web request** | Sends one request to a web address and gives the answer as data: its status, headers and body. No shell and no project folder. |
 | **Decision** | Picks one of its options. A person picks it in a **Gate**, a rule picks it in a **Branch**, or a model picks it. |
 | **Value** | Makes data that matches a JSON schema, from a rule, a model, or a person. A person gets an **Ask**: a form in the inbox. |
-| **Wait** | Waits for a duration, a time, a command that passes, a signal, or the first of a signal and a command. |
+| **Convert** | Turns CSV, YAML, XML, a feed or a Markdown table into JSON, and JSON back into text. It also turns HTML into plain text. It uses no model. |
+| **Wait** | Waits for a duration, a time, a command that passes, a signal, the first of a signal and a command, or a URL that answers. |
 | **Subflow** | Runs another flow or a kit, once or once per item in a list. |
 | **Join** | Waits for the branches that run at once: all of them, or the first. The first stops the others. |
 | **Lease** | Lets one run at a time do the next steps, for example one deploy at a time. Runs on other computers of the Space take turns too. |
 | **Service** | Starts a Docker Compose stack, a dev server, or a model server for the next steps, and stops it after. |
-| **End** | Ends the run on purpose: done, nothing to do, or failed, with one line that says why. |
+| **Since last run** | Remembers what it saw, and finds what is new or changed since the last run. It also watches one value, such as a price that passes a limit. |
+| **End** | Ends the run on purpose: done, nothing to do, or failed, with one line that says why. It can also write the run's report. |
 
 <!-- /checked:nodes -->
 
@@ -46,7 +49,8 @@ flowchart LR
 
 *   **Prompt and skill.** With a skill, the agent gets `/<skill> <prompt>`.
 *   **Outcomes.** An Agent can declare its own outcomes, such as `found` and `noise`, in place of `pass` and `fail`.
-*   **Output.** A JSON schema for the step's data. A step whose data does not match the schema fails.
+*   **Output.** The shape of the step's data. See [Data shapes](#data-shapes).
+*   **Scores.** `{"scores": {"leads": 12}}` in its data scores the run. See [Scores](#scores).
 *   **Ask a person.** An agent that needs input opens a Gate. Your answer goes back to the same session.
 *   **Backups.** Other profiles, on other computers, that take the step when its computer is offline. See [Agents and profiles](Agents-and-profiles#backups).
 
@@ -63,8 +67,23 @@ A Decision or a Value that a model decides can have a cascade too. A model's pic
 *   Template values arrive as environment variables, never as shell text. So `sh -c "{{check}}"` runs the input `check` as a command, and a value cannot inject shell code.
 *   Secrets arrive as environment variables too.
 *   JSON that the command writes to `$NS_OUTPUT` is its data. `{"outcome": "approved"}` picks the outcome.
-*   `{"scores": {"found": 4}}` in that data scores the run. Flow health shows the scores of each flow.
+*   A command that prints JSON can give that as its data. Set **What it prints** to **JSON** (`"stdout": "json"` in the flow file).
+*   **Data shape** in its **Output** says what that data holds. See [Data shapes](#data-shapes).
+*   `{"scores": {"found": 4}}` in that data scores the run. See [Scores](#scores).
 *   `$NS_KNOWLEDGE` is the project's [knowledge](Knowledge) folder.
+
+### Web request
+
+A Web request sends one request from the computer of its step, and reads the answer.
+
+*   **Address.** A URL such as `https://api.example.com/items`, or a secret that holds the whole URL. Use a secret for a webhook address, because the address is its key. Night Shift never shows it.
+*   **Query, headers and body.** Each value is a template. The body is JSON, text or a form. In JSON, put each template in quotes: `"{{plan.data.tasks}}"`. A quoted template that is one reference keeps its JSON value.
+*   **Secrets.** Write `${API_TOKEN}` in the node's own text, for example in the header `Authorization: Bearer ${API_TOKEN}`. The computer of the step fills it in. A value that a template gives is never filled in, so data from a webhook cannot read your secrets. The answer shows each secret value as `•••`.
+*   **Outcomes.** `pass` on a 2xx answer. `fail` on any other answer, or on an answer that is too large. When the server says it is busy (429) or fails (5xx), the step waits and asks again, as an agent does at a usage limit.
+*   **Outputs.** `{{fetch.status}}`, `{{fetch.headers.content-type}}` and `{{fetch.body}}`. The body is JSON when the server sends JSON, else text. Later nodes read a field of it: `{{fetch.body.items}}`. Its **Body shape** says what the body of a 2xx answer holds. See [Data shapes](#data-shapes).
+*   **Limits.** The step waits 30 seconds for an answer, and keeps up to 1 MB of it. You can set up to 10 minutes and 10 MB.
+
+On a Host, a Web request reaches public addresses only. To let it reach the Host itself and its private network, turn on **Web requests reach this network** in the Host settings. No request reaches a link-local or a cloud metadata address.
 
 ### Decision
 
@@ -80,11 +99,46 @@ A decider is the model of a Decision or a Value that a model decides. You choose
 
 For most choices, start with a small decision model, such as TypeSafe Jev. It is fast and cheap, because it only picks. In a Decision, it can pick only one of the node's options. It writes no text and adds no step.
 
+After you set up an agent, Night Shift asks you to choose a decider. You can also skip this step.
+
+*   **Local**: Ollama on this computer. It is private and needs no account. Night Shift downloads a small model of about 2 GB, and shows the size before the download starts. On a Mac with Homebrew, Night Shift installs Ollama for you, after you confirm. Otherwise, download Ollama from its page, then choose **Check again**.
+*   **TypeSafe Jev**: the fastest. Paste the key that TypeSafe gives you. Night Shift keeps it on this computer.
+
+Each choice makes a Model Profile: `local` or `jev`. New Decision nodes then start on that decider. Until you choose one, new nodes start on TypeSafe Jev when its key is saved, else on Ollama. **Settings** shows which one. A Decision that names no decider still runs on TypeSafe Jev.
+
+When a step needs an Ollama model that is not on this computer, open its Model Profile and choose **Download**. A local decider gives no confidence with its pick. So it cannot be a middle tier of a [cascade](#cascade) with a minimum confidence.
+
 A pick below the confidence that you set goes to the next tier of the [cascade](#cascade): a large model, or you. To run a decider on your own server, see [A model on your own server](https://github.com/xiduzo/nightshift/blob/main/docs/deploy/local-models.md).
+
+### Value presets
+
+A Value made by a rule can start from a preset. Under the expression, choose **Start from**: Filter, Pick fields, Sort, Limit, or Remove duplicates. Pick a list of an earlier step and fill in the fields. Night Shift writes the expression and the output for you, and you can change them after. The add-node dialog has the presets too, under **Shape**: each adds a new Value.
+
+The data is a record with one list: `{{small.data.items}}`. The list must come from a step whose output has a shape, such as a Convert node.
+
+### Convert
+
+A Convert node reads text of one format into JSON, or writes JSON as text. One side is always JSON, apart from HTML to text. To go from CSV to YAML, use two Convert nodes.
+
+*   **CSV and Markdown tables** give one record per row, with text in each column. A number stays text: `007` stays `007`. Night Shift finds the delimiter of a CSV file, or you set it.
+*   **Feeds** give the same fields for RSS, Atom and JSON Feed. Each item has `id`, `title`, `link`, `summary`, `content`, `published`, `updated`, `authors` and `categories`. A later step reads `{{news.data.items}}`.
+*   **XML** gives a record per element. An attribute is `@name`.
+*   **HTML to text** keeps headings, paragraphs, lists and the address of each link.
+
+The value can have at most 1 MB. Raise the size limit of the node up to 10 MB. A value that does not fit its format ends the step `fail`, and `{{<node>.note}}` says why.
 
 ### Wait
 
-A Wait ends on its own outcomes. A command or a signal can pick one. Every Wait has a timeout. A signal comes from a webhook schedule, by name and key. See [Runs and schedules](Runs-and-schedules#webhooks).
+A Wait waits for one of these:
+
+*   a duration, such as 15 minutes;
+*   a time, such as `07:00`;
+*   a command that passes, run every few minutes;
+*   a signal, from the run page or from a webhook;
+*   a signal or a command, whichever comes first;
+*   a URL that answers 2xx, asked every few minutes, for example a status page of a job. The body of the answer is its data.
+
+A Wait ends on its own outcomes. A command, a signal or a URL can pick one. A rule over the answer of a URL reads it as `data`: `data.state = "done"`. Every Wait has a timeout. A signal comes from a webhook schedule, by name and key. See [Runs and schedules](Runs-and-schedules#webhooks).
 
 ### Subflow
 
@@ -95,6 +149,30 @@ A Subflow runs another flow of the project, or a kit. With a list, it runs the f
 A **Lease** takes a named lease of the Space, for example `deploy` or `branch:{{pr.data.head}}`. It ends `held` when the run holds the lease. It ends `busy` when another run holds it after the wait you set. The run keeps the lease until it leaves the node's scope or ends.
 
 A **Service** starts a process for the next steps and stops it when the run leaves its scope. It is ready when a command exits 0, or when a URL answers with a 2xx status. See [Services](https://github.com/xiduzo/nightshift/blob/main/docs/deploy/services.md).
+
+### Since last run
+
+A **Since last run** node remembers what it saw. The next run gets only what is new or changed.
+
+*   **A list.** Give it a list, such as `{{feed.data.items}}`, and the key of an item, such as `link`. An item with a key it never saw is new. An item with other fields than last time is changed. **Compare** sets the fields that count.
+*   **A value.** Give it one value, such as `{{price.data.usd}}`. A rule over `previous` and `current` says when it changed: `current > 100 and previous <= 100`. Without a rule, any change counts.
+*   **Outcomes.** `new` when anything is new, else `changed`, else `same`. Each one ends the run when no edge leaves on it.
+*   **Data.** `{{fresh.data.new}}` and `{{fresh.data.changed}}` hold the items. `first_run` is true when it remembered nothing yet.
+*   **The first run.** On its first run, everything is new. Set **First run** to **Nothing is new** to only remember what is there.
+*   **Scope.** A scope, such as `{{feed_url}}`, gives each value its own memory. Two Subflows that call the same flow each have their own memory too.
+*   **Forget what it saw.** The node remembers what it saw when its step ends. A later step that fails does not undo that. To see everything again, select the node and click **Forget what it saw**. The next run is a first run. For a node inside a Subflow, select the Subflow node.
+
+It remembers up to 10,000 items, and forgets the oldest first. A quick run remembers nothing.
+
+### End
+
+An **End** node ends the run with a result: **Done**, **Nothing to do** or **Failed**. Its **Message** is one line for the runs list and the notification.
+
+Set **Report** to **Write it** to give the run a report: what the run produced, in Markdown. It is a template, such as `## What is new` and then `{{summary.output}}`. The report shows on the run page, on the flow's card and on Home. Night Shift never sends it as a notification. See [The report of a run](Runs-and-schedules#the-report-of-a-run).
+
+Set **Report** to **A file the run wrote** when a step writes the report itself, such as an agent that saves `report.md`. **File** is a path inside the folder the run works in, for example `report.md` or `reports/{{topic}}.md`. A path that starts with `/`, or that has `..` or `.git` in it, is not valid. The End node reads the file as text when the run gets there.
+
+In a subflow, the End node ends only the subflow. The Subflow node reads the result as `ended`, the message as `end_message` and the report as `end_report`.
 
 ## Inputs, outputs, and templates
 
@@ -109,17 +187,65 @@ Steps read earlier values through templates:
 
 Two or more edges on one outcome run their branches at once. A Join waits for them.
 
-A variable with **Keep between runs** starts each run with the value that the last run left. Use it to remember what a run saw already.
+A variable with **Keep between runs** starts each run with the value that the last run left. Use it to remember a value between runs. For the items of a list, use a [Since last run](#since-last-run) node.
+
+### Data shapes
+
+Data has a shape: text, a number, yes or no, a choice, a file, a list, or a record with named fields. You set the shape in the **Output** of an Agent, a Value, a Command, or a Tool, and the **Body shape** of a Web request. A Convert node gives the shape of its format. A flow output can have a type too, so the node that calls the flow knows what it holds.
+
+When a template reads a field that the shape does not have, such as `{{planner.data.taks}}`, the editor shows a warning. The run still starts.
+
+You do not have to write a shape. When a node has none, Night Shift takes it from the first run that gives data. The editor marks it **Inferred from a run**.
+
+*   **Confirm** keeps the shape as it is. An edit or an applied **Suggest** confirms it too.
+*   A shape that you wrote or confirmed holds every run. When the data does not fit, an Agent, a Command, a Tool, or a Web request stops with an error. A Value or a Convert ends on `fail`.
+*   An inferred shape only warns. The run shows the warning and goes on.
+*   A Tool takes the shape that its MCP server gives for the tool's answer, marked as inferred.
+*   A kit and a **Quick run** keep no shape.
+
+### Scores
+
+An Agent, a Command or a Value scores the run with `scores` in its data: `{"scores": {"leads": 12, "replies": 3}}`. Each name gets a number of 0 or more. A shape does not have to name `scores`.
+
+*   Flow health shows each name as a metric of the flow, on its **Metrics** tab. See [Flow health](Runs-and-schedules#flow-health).
+*   A name that Night Shift uses itself, such as `useful`, gives a warning and does not count.
+*   When a cascade moves up to the next try, the try before scores nothing.
 
 ## The editor
 
+*   **Add a node.** Click the canvas and press **Tab**, or double-click an empty spot of the canvas. Type what you need, such as "http", "approve" or "csv", and pick a node. The buttons on the left of the canvas add nodes too. The first one opens the same search. Drag any other one to place it.
+*   **Families.** The nodes are in families by their role, each with its own color: **Do** (Agent, Command, Tool, Web request), **Decide** (Gate, Branch), **Shape** (Value, the Value presets, Since last run, Convert), **Hold** (Wait, Lease, Service), and **Compose** (Subflow, Join, End).
+*   **Kits.** The same search finds the kits, each in its family and marked **Kit**. **My kits** comes last. It lists the flows that another flow already runs, also in the other projects of your Space. Pick a flow of another project, and Night Shift copies it into this project first.
+*   **Takes a value.** A Branch, a Value, a Value preset, Since last run and Convert take a value. Select a node first, then add one of them. It goes after that node and reads its output. An edge comes from the first outcome of that node, if that outcome has no edge yet.
+*   **Last output.** After the first run of the flow, each node shows what it gave in the newest run, in one line at its bottom. A node that runs now shows **Running**. A node that the run did not reach shows **Not in the last run**. The **Results** tab of the node shows each output field, with its shape. **Open the run** opens that run at the step. When you change the node after that run, the tab says so. The template variables also show their values from the newest run.
+*   **Data links.** Select a node to see dotted lines to the nodes it reads and the nodes that read it. The label on a line names what it reads, such as `data.tasks`.
 *   **Sections.** Put related nodes in a Section, a box on the canvas that you zoom into. A Section can hold other Sections. You can move a Section into a flow of its own.
 *   **Auto layout** arranges the nodes for you.
 *   **Undo, redo, cut, copy, and paste** work with the keyboard.
 *   **Issues** at the bottom of the canvas lists the errors and warnings of the flow.
-*   **Revisions.** Every save is a revision. You see who saved what, and from which computer. You can restore an earlier revision.
+*   **Revisions.** Every save is a revision. You see who saved what, and from which computer. You can restore an earlier revision. When Night Shift takes a shape from a run, that is a revision too: **Shape from a run**.
 
 Night Shift keeps your flows outside your project folder. Your project needs no Night Shift files. To move a flow, open its ⋯ menu in the editor and choose **Export as file**. Then choose **Import flow** on the Flows page of another project. The import asks which of your profiles takes each agent of the flow.
+
+### Test a flow
+
+A test run tries one part of a flow. A pinned node gives an output of an earlier run again, and a skipped node gives the outcome you choose. Neither does its work. The other nodes run for real.
+
+1.  Run the flow once, so that each node has a last output.
+2.  To pin a node, right-click it and choose **Pin output**. The node gives its last output again in each test run.
+3.  To skip a node, right-click it and choose **Skip with outcome**. Then choose the outcome that the node gives.
+4.  Choose **Run**. The dialog lists your pins and skips. Choose **Start test**.
+
+*   **On the canvas**, a pinned node shows a pin and its pinned output. A skipped node fades, and the outcome that it gives lights up.
+*   **With the keyboard**, focus a node and press **Shift+F10**. The **Results** tab of a node has the same choices.
+*   **After the start**, you stay in the editor, and the nodes show what the test run gives. **Open the run** opens it. **Show the newest runs** goes back.
+*   **The button beside Run** counts your pins and skips, for example "2 pinned · 1 skipped". It lists the nodes, and **Clear pins and skips** removes them all.
+*   **Use pins and skips** in the dialog is on. Turn it off to run the whole flow.
+*   **A skipped Gate does not ask.** The steps after it run for real, also a send or a publish.
+*   **A pinned output is what the step gave, not the files it changed.** A step after it that reads those files does not find them.
+*   An End, a Join, a Lease and a Service always run. A test run takes at most 50 pins and skips.
+*   Your pins and skips stay in this browser. They are not part of the flow, so a schedule, a webhook and the Flows page never use them.
+*   A test run keeps nothing for the next run: no kept variables, and no memory of a Since last run node.
 
 ## Build a flow with an agent
 
@@ -133,25 +259,59 @@ You choose the agent that answers: a profile, or an agent and a model.
 
 ## Kits
 
-Kits are small flows that ship with Night Shift. A Subflow runs one by its name, for example `kit:github/publish-draft-pr`. To change a kit, copy it into the project. The copy is a flow of your own.
+Kits are small flows that ship with Night Shift. A Subflow runs one by its name, for example `kit:feeds/read`. To change a kit, copy it into the project. The copy is a flow of your own.
 
-Night Shift has no app catalog. An app is a command in your flow, such as `gh`, `acli`, or `curl`, or a tool of the agent. The kits wrap common steps on `git`, `gh`, and `acli`.
+Night Shift has no app catalog. An app is a command in your flow, such as `gh`, `acli`, or `curl`, a web request, or a tool of the agent. The kits wrap common steps: send a message or an email, read a feed, and work with `git`, `gh`, and `acli`.
 
 <!-- generated:kits: bun run docs:reference writes this table from the code. Do not edit it here. -->
 
-| Kit | Does | Inputs |
-| --- | --- | --- |
-| `kit:github/create-branch` | Switches to a new branch with the name you give. It starts at the current commit, or at a branch on GitHub. A branch that exists already is switched to as it is. | `name`, `from` |
-| `kit:github/finish-pr` | Marks a pull request ready for review, or closes it. Both can leave a comment on it. | `pr`, `action`, `comment` |
-| `kit:github/publish-draft-pr` | Pushes the current branch to GitHub and opens a draft pull request for it. A pull request that is open for the branch stays as it is. A branch without new commits ends with nothing to do. | `title`, `body`, `base` |
-| `kit:github/wait-for-checks` | Waits until the checks of a commit on GitHub are done, for at most 3 hours. Failed checks end it as failed. To wake it as soon as GitHub is done, add a webhook schedule for check suites that sends the signal ci-done with the commit as its key: event.body.check\_suite.head\_sha. Without one, it looks again every 10 minutes. | `ref` |
-| `kit:github/watch-pr` | Waits until a pull request on GitHub is green, red, merged, closed or ejected from the merge queue. It reads the checks, the review and the merge queue every 10 minutes. To wake it as soon as GitHub reports a change, add a webhook schedule that sends the signal pr-changed with the pull request number as its key. | `pr` |
-| `kit:jira/assign` | Assigns a Jira work item to a person, or to you. Needs a CLI tool that runs the Atlassian CLI signed in. | `key`, `assignee`, `tool` |
-| `kit:jira/move` | Moves a Jira work item to another status, for example In Progress. Needs a CLI tool that runs the Atlassian CLI signed in. | `key`, `status`, `tool` |
+| Kit | Family | Does | Inputs |
+| --- | --- | --- | --- |
+| `kit:email/send` | Do | Sends a plain text email over SMTP. Save the secrets EMAIL\_SMTP\_URL (for example smtps://smtp.example.com:465), EMAIL\_SMTP\_USER and EMAIL\_SMTP\_PASSWORD. The server must use TLS. Needs curl. | `to`, `subject`, `body`, `from` |
+| `kit:feeds/read` | Do | Reads an RSS, Atom or JSON feed and gives the items that are new since the last run. On its first run, it only remembers the items that are there. | `url`, `first_run` |
+| `kit:github/create-branch` | Do | Switches to a new branch with the name you give. It starts at the current commit, or at a branch on GitHub. A branch that exists already is switched to as it is. | `name`, `from` |
+| `kit:github/finish-pr` | Do | Marks a pull request ready for review, or closes it. Both can leave a comment on it. | `pr`, `action`, `comment` |
+| `kit:github/publish-draft-pr` | Do | Pushes the current branch to GitHub and opens a draft pull request for it. A pull request that is open for the branch stays as it is. A branch without new commits ends with nothing to do. | `title`, `body`, `base` |
+| `kit:github/wait-for-checks` | Hold | Waits until the checks of a commit on GitHub are done, for at most 3 hours. Failed checks end it as failed. To wake it as soon as GitHub is done, add a webhook schedule for check suites that sends the signal ci-done with the commit as its key: event.body.check\_suite.head\_sha. Without one, it looks again every 10 minutes. | `ref` |
+| `kit:github/watch-pr` | Hold | Waits until a pull request on GitHub is green, red, merged, closed or ejected from the merge queue. It reads the checks, the review and the merge queue every 10 minutes. To wake it as soon as GitHub reports a change, add a webhook schedule that sends the signal pr-changed with the pull request number as its key. | `pr` |
+| `kit:jira/assign` | Do | Assigns a Jira work item to a person, or to you. Needs a CLI tool that runs the Atlassian CLI signed in. | `key`, `assignee`, `tool` |
+| `kit:jira/move` | Do | Moves a Jira work item to another status, for example In Progress. Needs a CLI tool that runs the Atlassian CLI signed in. | `key`, `status`, `tool` |
+| `kit:message/send` | Do | Sends a message to the incoming webhook of a chat or another service. Save its URL as the secret MESSAGE\_WEBHOOK\_URL, or name another secret in webhook. | `message`, `webhook`, `format`, `field` |
 
 <!-- /generated:kits -->
 
 The knowledge kits are on the [Knowledge](Knowledge#sources) page.
+
+### Send a message
+
+`kit:message/send` sends a message to an incoming webhook, such as one of a chat channel. Any service that gives you a webhook URL works.
+
+Save the webhook URL as the secret `MESSAGE_WEBHOOK_URL` on the Secrets page. The URL is a key: anyone with it can post. Night Shift never shows it. For another channel, save another secret, and give its name in `webhook`.
+
+Set `format` and `field` to what the service takes:
+
+| Service | `format` | `field` |
+| --- | --- | --- |
+| Slack | `json` | `text` |
+| Discord | `json` | `content` |
+| ntfy | `plain` | not used |
+
+### Read a feed
+
+`kit:feeds/read` reads an RSS, Atom or JSON feed, and gives the items that are new since the last run. When the Subflow is the step `feed`, later steps read them in `{{feed.items}}`. It needs no secret.
+
+On its first run, it only remembers what the feed holds, so the next run gives what is new. Set `first_run` to `new` to get those items too. It remembers each feed on its own. To read the whole feed again, select the Subflow node and click **Forget what it saw** under **Results**.
+
+### Send an email
+
+`kit:email/send` sends a plain text email over SMTP. Save three secrets on the Secrets page:
+
+*   `EMAIL_SMTP_URL`: the server, for example `smtps://smtp.example.com:465`. The server must use TLS.
+*   `EMAIL_SMTP_USER` and `EMAIL_SMTP_PASSWORD`: the login of the mail account. Many providers give you an app password for this.
+
+The email comes from that user, or from `from`. To send to more people, separate the addresses in `to` with commas.
+
+You cannot undo a message or an email that went out. When it goes to other people, put a Gate before it.
 
 ## Starter flows
 
