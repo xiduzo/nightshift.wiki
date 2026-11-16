@@ -1,17 +1,27 @@
 **[Night Shift](Home)**
 
+**Start here**
+
 *   [Get started](Get-started)
-*   [Flows and nodes](Flows-and-nodes)
-*   [Community flows](Community-flows)
-*   [Ideas](Ideas)
-*   [Agents and profiles](Agents-and-profiles)
+*   [How Night Shift works](How-Night-Shift-works)
+*   [Your first flow](Your-first-flow)
+
+**Use Night Shift**
+
 *   [Runs and schedules](Runs-and-schedules)
 *   [Gates and the inbox](Gates-and-the-inbox)
 *   [Knowledge](Knowledge)
-*   [Computers and Hosts](Computers-and-Hosts)
+*   [Community flows](Community-flows)
+*   [Ideas](Ideas)
 *   [Phone app](Phone-app)
-*   [Terminal and MCP](Terminal-and-MCP)
 *   [Troubleshooting](Troubleshooting)
+
+**Reference**
+
+*   [Flows and nodes](Flows-and-nodes)
+*   [Agents and profiles](Agents-and-profiles)
+*   [Computers and Hosts](Computers-and-Hosts)
+*   [Terminal and MCP](Terminal-and-MCP)
 
 **Repository**
 
