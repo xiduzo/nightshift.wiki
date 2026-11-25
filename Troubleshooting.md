@@ -92,13 +92,32 @@ A step on a Host never reads a Personal secret, also on your own Host. Move the 
 
 The flow names a computer that left the Space. Open the node, and choose another profile or computer.
 
+### A flow or a run says "older version of Night Shift"
+
+An older Night Shift made it, and this one does not read it. Nothing is lost:
+
+*   **A flow.** You cannot change or run it. Delete it, or make a new flow with another name.
+*   **A run.** You can read its steps and costs. Start the flow again to run it.
+*   **A flow file.** You cannot import it. Make the flow again.
+
 ### The Host refuses to pair a computer
 
 Another install of the same computer is online. One computer is one Device, and only one Night Shift at a time can be that Device. Quit the other install, then pair again.
 
-### "Update Night Shift" for a project without a folder
+### A computer or a Host says "Update needed"
 
-The computer or the Host runs an older version of Night Shift. It cannot add a project without a folder, or run the steps of one. Update Night Shift there.
+A computer and its Host need the same version of Night Shift. Until then they do not connect. Nothing is lost: the computer keeps its access, and its work waits.
+
+1.  Read on the **Devices** page which side runs the older version.
+2.  Update Night Shift there. When you update both, update the Host first.
+
+The computer connects within a minute after the update. An older computer shows only "Offline". The **Devices** page of the Host says that it needs the update.
+
+On your phone, "Update needed" means the app or the Host. Close the app and open it again to update the app.
+
+### "Update Night Shift on both computers"
+
+One of your computers runs an older version of Night Shift. Update Night Shift on each of them, the Host first.
 
 ## Runs
 
@@ -111,13 +130,9 @@ The End node reads its report from a file, but it did not get a text file from t
 3.  In a project without a folder, the step that writes the file runs on the same computer as the run. Each computer has its own folder of the run.
 4.  The computer with the file stays on until the run ends. "Could not read the report file on" a computer means that it was offline or did not answer. Night Shift waited for it as long as the **Network** limit of the [run policy](Runs-and-schedules#run-policy).
 
-"Update Night Shift" in the message means that the computer runs an older version. Update Night Shift there.
+### A run says "runs an older version of Night Shift"
 
-### "Update Night Shift there to run a test."
-
-The computer that keeps this Space runs an older version of Night Shift. It cannot run a test with pinned outputs or skipped nodes, so nothing starts. Update Night Shift on that computer. Or start the run without pins and skips.
-
-A test run also moves only to a computer that can run one. A move to a computer with an older version says "runs an older version of Night Shift".
+A test run moves only to a computer that can run one. A move to a computer with an older version says "runs an older version of Night Shift".
 
 ## Schedules
 
@@ -134,6 +149,10 @@ A schedule's run starts on the Host, so the Host needs the project. A Host copie
 ### Search finds by words only
 
 Search by meaning needs Ollama and its model. The Knowledge page tells you when search by meaning stopped. Start Ollama, or open **Settings → Night Shift's agents** and click **Download** in the **Search** table. See [Search](Knowledge#search).
+
+### "The page reader on this computer did not open"
+
+The sync read no page, and the pages keep their last copy. Sync the source again. If it fails again, restart Night Shift on the computer that syncs.
 
 ## From source
 
