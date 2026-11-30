@@ -110,22 +110,65 @@ For scripts: every Command step, and every command that an agent runs, finds the
 
 An agent can propose a short note about the project that helps the next agent, such as "The client writes prices in euros". A proposed note waits for you. No agent reads it until you keep it.
 
-**Learnings to check** on the Knowledge page shows one note at a time. The bar at the bottom of the page shows how many are left, and the answers:
+Each agent step that reads the knowledge gets the notes that you kept before it starts, and follows them. A note can hold for the whole project, for one flow, or for one step of a flow. A note that an agent proposed in a run holds for the flow of that run when you keep it, so the agents of your other flows do not get it. A note that you write holds for the whole project. A step gets at most 12 notes: first the notes for that step, then the notes for its flow, then the notes for the project, the newest first. So keep each note short. The older notes stay in the knowledge, where an agent can still find them with a search. A step whose **Knowledge** is **Never** gets no notes. A step with **Only some folders** gets them only when you pick the `learnings/accepted` folder.
 
-*   **True** keeps the note. Agents read it from their next run.
+**Learnings to check** on the Knowledge page shows one note at a time. **Applies to** on the note shows where it holds. To keep it for another flow, another step or the whole project, choose that there before you answer. The bar at the bottom of the page shows how many are left, and the answers:
+
+*   **True** keeps the note. Agents get it from their next step.
 *   **Not true** deletes it.
 *   **Change it** puts the note in the box. Write it as it should be, and press Enter. Your note takes the place of the old one.
 *   **Later** shows the note again after the others.
 
 A note can be close to a note that you kept before. Then the page shows both, and asks which is right: **Both are right**, **Only the kept one**, or **Change it**.
 
+A note can also propose a change to a note that you kept. The page then shows the kept note, and the button says what happens:
+
+*   **Replace note** keeps the new note and retires the old one. **Keep old note** deletes the new note.
+*   **Retire note** retires the kept note. The page shows the reason. **Keep note** leaves the kept note as it is.
+
+When a flow or a step of a note no longer exists, the page says so. Choose where the note applies, then keep it.
+
+When you tell a note, **Applies to** under the box sets where it holds. It starts at the whole project.
+
 Each answer is saved at once. To keep or delete all the notes of one step together, open the **Review** page from the **Knowledge** menu. There the keys are K, D, and S.
 
 The starter flow `review-learnings` asks you the same in a Gate. Schedule it to check the notes once a week.
 
+### Kept notes
+
+To see the notes that your agents get, open the **Knowledge** menu at the top, and choose **Kept notes**. The page groups the notes by where they apply: the whole project, a flow, or a step. Each note shows who kept or told it, and how many steps got it in the last 30 days.
+
+A note also has one line for each flow that got it. The line compares the runs of that flow since the first run that got the note with the 10 runs before it:
+
+*   "nightly: 8 of 10 runs finished since this note. Before: 5 of 10."
+*   "nightly: too few runs to compare. 2 since this note, 10 before." Night Shift compares only when each side has 3 runs or more.
+
+**Flow changed too** means that you also changed the flow in that time. Then the difference can come from your change, not from the note. The numbers do not say that a note is right or wrong. You decide whether to keep it, change it or retire it.
+
+When you open a flow on the project page, the timeline also shows the first run that got each kept note. A second table under **Before and after** compares the runs before and since the note.
+
+A step gets at most 12 notes, the closest first. So retire a note that is no longer true:
+
+1.  Find the note on the **Kept notes** page.
+2.  Choose **Retire note**.
+
+Agents no longer get a retired note. Night Shift does not delete it. To get it back, choose **Retired notes**, then **Restore note**.
+
+To change where a note applies, choose **Move note**, then choose the whole project, a flow or a step.
+
+A label marks a note to look at again:
+
+| Label | Means | Do this |
+| --- | --- | --- |
+| **Reaches no step** | Its flow or its step no longer exists. | Move the note, or retire it. |
+| **Left out** | Other notes took its place every time in the last 30 days. | Retire the notes that you no longer need. |
+| **Not used** | No step ran where the note applies in the last 30 days. | Keep it, move it or retire it. |
+
+The Knowledge page shows how many notes have a label, on the **Kept notes** button.
+
 ### Notes from runs
 
-Night Shift also looks back at a run that needed a fix or your answer. For example, a step failed and a later try worked, or you answered a Gate and wrote why. The **Learner** then proposes at most five notes. Each note links to its run. A run that went well costs nothing.
+Night Shift also looks back at a run that needed a fix or your answer. For example, a step failed and a later try worked, or you answered a Gate and wrote why. It also reads the last runs of the same flow. So it sees a step that fails night after night, and a Gate where you give the same answer each time. For such a Gate it proposes a note that states your rule. It never proposes that an agent answers the Gate for you. The **Learner** then proposes at most five notes. It can also propose to replace or retire a note that you kept, when a run shows that the note is wrong. Each note links to its run. A run that went well costs nothing.
 
 To stop these notes for a project, open **Review** and turn off **Learn from runs**. This holds for every computer of the Space. To choose which agent or model writes them, see [Night Shift's agents](Agents-and-profiles#night-shifts-agents).
 
