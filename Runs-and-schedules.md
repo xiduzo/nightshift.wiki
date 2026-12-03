@@ -18,6 +18,19 @@ There are more ways to start a run:
 *   A [schedule](#schedules) starts a flow at set times.
 *   A [webhook](#webhooks) starts a flow when another tool calls it.
 
+### Start in a cleaner hour
+
+**Run** and **Quick run** can wait for an hour with more sun and wind in the grid.
+
+1.  Turn on **Wait for a cleaner hour**.
+2.  Choose how long the run may wait, for example 6 hours.
+3.  Choose **Start about 03:00**. The button shows the hour that Night Shift picked.
+
+*   The run does not start yet. **Runs** on the project shows it as "Waits for a cleaner hour", with the time it starts and the latest time.
+*   **Start now** starts it at once. **Remove** removes it, and no run starts.
+*   This computer holds the start and starts it at its hour. Keep Night Shift open on this computer.
+*   Without a country or a forecast, the run starts now.
+
 ## Follow a run
 
 The run page shows each step live:
@@ -99,7 +112,7 @@ A schedule needs a computer that is on. When your laptop sleeps, its schedules d
 
 ### Wait for a cleaner hour
 
-A schedule at set times can wait for an hour with more sun and wind in the grid.
+A schedule can wait for an hour with more sun and wind in the grid, at set times and when a webhook arrives.
 
 1.  In the schedule, turn on **Wait for a cleaner hour**.
 2.  Choose how long the run may wait after its time, for example 6 hours.
@@ -108,6 +121,7 @@ A schedule at set times can wait for an hour with more sun and wind in the grid.
 *   The wait never goes past **Stop by a set time**.
 *   While the run waits, the schedule says when it starts and the latest time. **Run now** starts it at once.
 *   Without a country or a forecast, the run starts at its time. See [Where a computer is](Computers-and-Hosts).
+*   A webhook that arrives while its schedule waits is never dropped. Each webhook holds its own start. **Runs** on the project shows it as "Waits for a cleaner hour", with **Start now** and **Remove**.
 
 ## Webhooks
 
@@ -187,7 +201,7 @@ A flow with fewer than 3 runs that ended has no level yet.
 
 The page of a project shows one row for each flow. A row shows the level, the last runs, and the times it needed you without a plan. It also shows how steady the runs are. The number at the top compares with the same days before. Choose 7, 30, or 90 days.
 
-**Predictability** shows two strips: the time of a run, and the cost of a run. Each strip compares the finished runs with a usual run of that flow. A short strip means that you can predict the next run. The color says how steady the runs are:
+**Predictability** shows three lines: the time of a run, the cost of a run, and its energy. Each strip compares the finished runs with a usual run of that flow. Point at the lines to see one table with the usual run, most runs and the most, for each of the three. A short strip means that you can predict the next run. The color says how steady the runs are:
 
 | Color | What it means |
 | --- | --- |
@@ -195,6 +209,10 @@ The page of a project shows one row for each flow. A row shows the level, the la
 | Amber | Some runs take or cost a lot more or less than a usual run. |
 | Red | Many runs take or cost over twice a usual run, or one took or cost over four times that. |
 | Gray | The flow has fewer than 3 finished runs. |
+
+A third line shows the energy of the last run against a usual run of that flow: **Typical**, or how many percent above or below. It needs 5 finished runs. Point at the line to see the energy in Wh. Energy is an estimate (≈) from the tokens of each model. It is not exact.
+
+When this computer has a country (Settings, **Energy**), the row also shows how many runs started in a cleaner hour, for example "82% in cleaner hours". The top of the page shows the same share for all flows, against the days before. **Before and after** also compares the share of runs in cleaner hours and the energy of a usual run. A cleaner hour has more sun and wind in the grid forecast than most hours of that day.
 
 An icon after the name of a flow means that the flow needs a look. Point at the icon to see why.
 
@@ -231,6 +249,15 @@ Click a row to see what each step costs per run, and the ways to save on that fl
 *   **Keep the costly runs near a usual run.** Some runs cost over twice a usual run. The card names the step with the most extra cost.
 
 **Open the run** shows the newest run behind a card. **Open the flow** opens the flow, where you make the change. **Improve this flow** opens the flow with a chat. The agent reads that run and proposes a change. You apply it or discard it.
+
+#### Energy
+
+Energy is an estimate (≈) from the tokens of each model. Spend leads with a comparison. Point at it to see the energy in Wh.
+
+*   **The Energy card** says whether these days are within your usual range. The usual range comes from the 3 weeks before, or the 3 months before for 30 days.
+*   **The ≈ Energy column** shows the share of a flow in the energy of all flows, for example "24% of all".
+*   **A way to save** also shows the share of the energy that it saves, for example "13% of energy".
+*   **Wait for a cleaner hour** lists the flows whose scheduled runs often started outside a cleaner hour. This saves no money. Open the flow, edit its schedule, and turn on **Wait for a cleaner hour**.
 
 ## Advanced
 
