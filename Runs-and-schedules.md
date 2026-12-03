@@ -26,6 +26,8 @@ There are more ways to start a run:
 2.  Choose how long the run may wait, for example 6 hours.
 3.  Choose **Start about 03:00**. The button shows the hour that Night Shift picked.
 
+Bars under the switch show the forecast of each hour in the wait. A green bar is a cleaner hour. The picked hour has a ring.
+
 *   The run does not start yet. **Runs** on the project shows it as "Waits for a cleaner hour", with the time it starts and the latest time.
 *   **Start now** starts it at once. **Remove** removes it, and no run starts.
 *   This computer holds the start and starts it at its hour. Keep Night Shift open on this computer.
@@ -50,6 +52,8 @@ When a run finishes, the run page asks whether the run was useful. Your phone as
 Each run works in its own copy of your project. Runs do not change the files in your folder. A run of a project with a folder works on a branch named `nightshift/…`.
 
 A run of a project without a folder starts in an empty folder of its own. See [The files of a run](#the-files-of-a-run).
+
+After a run ends, the line at the top of its page also says how its energy compares with a usual run of the flow, for example "typical energy" or "38% more energy". Point at it to see the energy in Wh.
 
 ## Stop and resume
 
