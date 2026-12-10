@@ -120,23 +120,27 @@ Night Shift learns from its runs. A learning is a short note about the project t
 
 A new note goes **on trial**. The agents of its flow get it in the next runs, with a warning to check it first. Then Night Shift ends the trial itself:
 
-*   It retires the note when the agents of 2 runs report that it is wrong.
-*   It retires the note when the runs of the flow go worse with it: fewer runs finish, or you step in more often.
-*   Else it keeps the note after 5 runs that got it, or after 14 days. The note has then **proved** itself.
+*   It retires the note when 2 agents that got it report that it is wrong.
+*   It keeps the note when an agent that got it reports that it helped, after 5 runs on 2 days or more. The note has then **proved** itself.
+*   It retires the note when 5 agents that got it report, and none says that it helped.
+*   It retires the note when the runs of the flow go worse with it over 10 runs: fewer runs finish, or you step in more often.
+*   When no agent reports on the note, it keeps the note after 10 runs over 7 days. This holds only for a note that names no date, no version and no single item.
 
-Few runs give weak numbers. So Night Shift keeps a note that does no harm, and does not wait for proof that it helps.
+A note that tells the state of one day is not a rule. Night Shift does not file such a note, and it does not keep one without proof.
 
 Night Shift also tidies the notes that it learned, once a day at most. It retires a kept note when 2 runs report it wrong, when its flow or its step is gone, or when no step got it for 30 days.
 
 Night Shift never retires a note that you told or changed, or a note that you restored. Nothing is deleted: you can restore each retired note.
 
+Before 10 December 2026, Night Shift retired some kept notes too early. After the update it restores them one time. A restored note shows "Night Shift restored it. A rule retired it too early." When two notes say the same, one stays and the other shows "Another note says the same."
+
 ### What you see
 
 Open the project, then **Knowledge**. Under the box, the page shows:
 
-*   **What Night Shift learned** in the last 7 days: how many notes it learned and tries, how many proved themselves, and which notes it retired. Each retired note shows why. Choose **Undo** to give it back to your agents.
+*   **What Night Shift learned** in the last 7 days: how many notes it learned and tries, how many proved themselves, how many it restored, and which notes it retired. Each retired note shows why. Notes that say the same as another note show as one count: choose **Open Notes** to see or restore them. Choose **Undo** to give it back to your agents.
 *   **Needs you**: the notes that wait for your answer. This part shows only when a note waits.
-*   **On trial now**: the notes that Night Shift tries, with where each one applies and how far its trial is, for example "3 of 5 runs · 4 of 14 days". To end a trial yourself, open the menu on the note, and choose **Keep note** or **Retire note**.
+*   **On trial now**: the notes that Night Shift tries, with where each one applies and how far its trial is, for example "3 of 5 runs · 1 of 2 days". To end a trial yourself, open the menu on the note, and choose **Keep note** or **Retire note**.
 
 ### When a note needs you
 
@@ -203,13 +207,22 @@ On the Notes page you can also change a note by hand:
 
 A note that you told can show one line that says why to look at it again. For example, its flow no longer exists, or no step got it in the last 30 days. Night Shift does not retire such a note for you. Move it, retire it, or leave it.
 
+**Files** lists every file by folder. Each file shows how often agents found and read it. One line above the list counts how your agents used the files in the last 90 days: how often they searched, how many files they read, and how often they looked in the folder.
+
 **Review** shows the notes of one step together, with the keys K, D and S. It also shows a source that fails, a question that found nothing, and files that no run used.
 
 The starter flow `review-learnings` asks you about the notes that wait in a Gate. Use it with **Ask me**, for example on a schedule once a week. A note that changes a note you kept stays after **Keep** there. Answer it on the Knowledge page.
 
 ## Search
 
-**Ask** on the Knowledge page and the search on the Files page find a file by its words. When Ollama runs, search also finds a section by its meaning. So a question in other words finds the answer too. Your agents use the same search.
+**Ask** on the Knowledge page and the search on the Files page find a file by its words. When Ollama runs, search also finds a section by its meaning. So a question in other words finds the answer too. Your agents use the same search. When two files hold nearly the same text, search shows one of them: the newest or the longest. It names the other file under it. Two versions of one file count as one result too. The older version shows on its own only when it holds an answer that the newer one lacks.
+
+Each result shows what an agent gets:
+
+*   The text of the section that matches, or an excerpt for a later result.
+*   How strong the match is: **All words**, **Some words** with the words found, or **By meaning only**. A result with some words can be about another subject.
+*   The day of the text, and its web address for a page from the web.
+*   Under it, another section of the same file, and each older version or copy of the file.
 
 To search by meaning on your own computer:
 
