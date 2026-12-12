@@ -66,7 +66,39 @@ After a run ends, the line at the top of its page also says how its energy compa
 
 A viewer of a Space cannot resume a run.
 
-When Night Shift restarts, an interrupted run resumes by itself after a few seconds. The [run policy](#run-policy) can tell it to wait for you instead.
+### Start again after you changed the flow
+
+A run uses the flow as it was when the run started. So **Resume** and **Run again from here** do not see a change that you made to the flow later. To use your change, use **Start again with the newest flow**. You find it on the page of a run that failed, was stopped or was interrupted.
+
+1.  Change the flow, for example the prompt of the step that failed.
+2.  Open the page of the run.
+3.  Read the line below the button. It says how many steps the new run keeps and where it goes on.
+4.  Select **Start again with the newest flow**.
+
+Night Shift starts a new run with the same inputs and opens its page. The run before stays as it ended.
+
+The new run keeps the steps from the start of the flow that finished and that you did not change. A kept step does not run again, so you do not wait for it and you do not answer it again. Its page shows **Kept step** and a link to the run it came from. The first step that you changed runs, and each step after it runs.
+
+Night Shift keeps a step only when the new run is sure to be the same without it. These steps can be kept: a Gate that you answered, a Decision, a Value, a Convert, a Since last run, a Tool, a Web request, and a Wait for a time, a signal or a URL.
+
+Some steps always run again:
+
+*   An Agent or a Command, and each step after it. Such a step can change the files of the project, and the new run has its own copy of the project. So a flow that starts with an Agent keeps no step.
+*   A Wait for a command, and a Service.
+*   A step that failed or reached its time limit, and each step after it.
+*   A Gate that nobody answered before its deadline. It asks again.
+*   A Subflow or an Each node, an End, a Join, a Lease and a Service.
+*   A step in a loop that ran more than one time.
+
+When the new run keeps no step, the line says why. The run then starts at the first step.
+
+A kept step keeps its result from the run before, also when that run is old. When a secret or a connection changed, the step does not see it. To run a kept step again, select **Run again from here** on it in the new run.
+
+The page of the run before says that a newer run started again from it, with a link. You can still resume the run before. Then two runs do the same work.
+
+You find the button on the computer that runs the run. The phone does not have it. A viewer of a Space cannot start a run again.
+
+When Night Shift restarts, an interrupted run resumes by itself after a few seconds. The [run policy](#run-policy) can tell it to wait for you instead. When the run cannot continue by itself, it says why and frees its leases. Resume it when the cause is gone.
 
 ## The report of a run
 
@@ -228,7 +260,7 @@ A row with an arrow opens. It shows what your changes to the flow did, and what 
 
 *   **The timeline** shows the runs over twice the days that you chose. A green dot finished, a red dot did not. A ring means that the run needed you without a plan. A mark shows each change of the flow. Point at a mark to see what changed. Select a dot to open its run.
 *   **Before and after** compares the runs since your last change with the 10 runs before it. It also compares the days that you chose with as many days before. An arrow shows a number that moved by 10% or more. It is green when the number got better, and red when it got worse.
-*   **The next change to try** lists what the runs show, the most important first. Each line says what to do and why. **Improve with an agent** opens the flow with a chat. The agent reads the run and proposes a change. You decide whether to apply it.
+*   **The next change to try** lists what the runs show, the most important first. Each line says what to do and why. Two examples: a step that gets the same question in run after run and gives the same outcome, and a Gate that nobody answers. **Improve with an agent** opens the flow with a chat. The agent reads the run and proposes a change. You decide whether to apply it.
 
 Saves less than 30 minutes apart count as one change. A save that only moves nodes on the canvas is no change. After you change a flow, the table shows the effect when the next runs end. Make one change at a time. Then you can see what each change did.
 
@@ -277,11 +309,27 @@ The run policy keeps a run without you safe. Each flow can set its own limits. A
 | --- | --- |
 | Budget | The run stops as failed when its known cost passes an amount in USD. A resume may spend as much again. |
 | Turns | An Agent step fails when one session takes more model replies than this. |
-| Idle | An Agent step fails when it does nothing for this long. |
+| Idle | An Agent step fails when it does nothing for this long. On Claude Code it gets [one more turn](#one-more-turn-for-a-step) first. |
 | Steps | The run stops after this many steps, so a loop cannot run forever. You can resume it. |
 | Usage limit | The step waits, then continues the same session. Without a known reset time, it waits 5 minutes first, then twice as long each time, up to 60 minutes. |
 | Network | The longest time that a step waits for the network before it fails. The default is 240 minutes. |
 | Resume after a restart | A run that a restart stopped continues by itself, or waits for you. |
+
+### One more turn for a step
+
+On Claude Code, an Agent step gets one more turn before it fails, in three cases:
+
+*   Night Shift cannot use the report of the step. It tells the agent what is wrong and asks for the report again.
+*   The step does nothing for the **Idle** limit. Night Shift ends the agent, then asks it to continue or to say what blocks it.
+*   The agent makes the same call 3 times in a row. Night Shift does the same.
+
+The turn continues the same session, so the agent keeps its work. The run page shows the second turn as a second session of the step. The prompt of that session is the message from Night Shift.
+
+*   The cost and the time of the second turn count for the step. The limits of the run policy still apply.
+*   After a silent step or a repeated call, the second turn counts only when it ends with a report. Without a report the step fails, and its reason adds what the agent said.
+*   When the step stops again, it fails as before.
+*   A step that you stop gets no second turn. A step that reached its time budget, its **Turns** limit or the **Budget** of the run gets none.
+*   Steps on other agents, such as Codex and OpenCode, get no second turn yet.
 
 ### The files of a run
 
