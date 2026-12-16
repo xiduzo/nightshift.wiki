@@ -250,7 +250,9 @@ The page of a project shows one row for each flow. A row shows the level, the la
 | Red | Many runs take or cost over twice a usual run, or one took or cost over four times that. |
 | Gray | The flow has fewer than 3 finished runs. |
 
-A third line shows the energy of the last run against a usual run of that flow: **Typical**, or how many percent more or less, for example "38% more". Typical is within 20% of a usual run. It needs 5 finished runs with a known energy. Point at the line to see the energy in Wh. Energy is an estimate (≈) from the tokens of each model. It is not exact.
+The energy line shows the energy of a usual run. Energy is an estimate (≈) from the tokens of each model, shown in amber. It is not exact. Energy that this computer measured, for example of a local model, has no ≈ and takes the color of the table above. Point at the lines to also see the longest run, the runs in cleaner hours, and what the runs that did not finish spent.
+
+Every flow of the project has a row, the newest last run first. The last runs are the 10 newest runs of any day. The share that finished and the share in cleaner hours under them count the same 10 runs. The days that you choose change the other numbers, not the last runs or the order of the rows. Point at a run to see when it started, how long it ran, what it cost and the energy it used.
 
 When this computer has a country (Settings, **Energy**), the row also shows how many runs started in a cleaner hour, for example "82% in cleaner hours". The top of the page shows the same share for all flows, against the days before. **Before and after** also compares the share of runs in cleaner hours and the energy of a usual run. Energy within 20% of the runs before is "About the same". A cleaner hour has more sun and wind in the grid forecast than most hours of that day.
 
@@ -258,9 +260,9 @@ An icon after the name of a flow means that the flow needs a look. Point at the 
 
 A row with an arrow opens. It shows what your changes to the flow did, and what to change next:
 
-*   **The timeline** shows the runs over twice the days that you chose. A green dot finished, a red dot did not. A ring means that the run needed you without a plan. A mark shows each change of the flow. Point at a mark to see what changed. Select a dot to open its run.
-*   **Before and after** compares the runs since your last change with the 10 runs before it. It also compares the days that you chose with as many days before. An arrow shows a number that moved by 10% or more. It is green when the number got better, and red when it got worse.
-*   **The next change to try** lists what the runs show, the most important first. Each line says what to do and why. Two examples: a step that gets the same question in run after run and gives the same outcome, and a Gate that nobody answers. **Improve with an agent** opens the flow with a chat. The agent reads the run and proposes a change. You decide whether to apply it.
+*   **The timeline** shows the runs over twice the days that you chose. A green dot finished, a red dot did not. A ring means that the run needed you without a plan. A mark shows each change of the flow. Point at a mark to see what changed. Select a dot to open its run. Select the mark of your last change or of a kept note to compare the runs since then.
+*   **Before and after** shows one comparison at a time. By default, it compares the runs since your last change with the 10 runs before it. Use the buttons above it to compare the days that you chose with as many days before, or the runs since a kept note. One line says what got better and what got worse. The table shows only the numbers that moved. An arrow shows a number that moved by 10% or more. It is green when the number got better, and red when it got worse.
+*   **The next change to try** shows what the runs show first. Select **Show more** to see the other ones, the most important first. Each line says what to do and why. Two examples: a step that gets the same question in run after run and gives the same outcome, and a Gate that nobody answers. **Improve with an agent** opens the flow with a chat. The agent reads the run and proposes a change. You decide whether to apply it.
 
 Saves less than 30 minutes apart count as one change. A save that only moves nodes on the canvas is no change. After you change a flow, the table shows the effect when the next runs end. Make one change at a time. Then you can see what each change did.
 
@@ -268,21 +270,19 @@ A row without an arrow has no runs yet.
 
 ### Spend
 
-**Spend** in the sidebar shows what your flows cost. Choose 7, 30, or 90 days.
+**Spend** in the sidebar shows what your flows cost and use. Choose 7, 30, or 90 days next to the title.
 
-The cards at the top compare what the runs spent with the same days before. They also show how many flows have a steady cost, and what a change could save.
+The three cards at the top show what the runs spent, with the energy they used and how long they ran under it. They also show how many flows are steady, and what a change could save.
 
-**How predictable each flow is** has one row for each flow that cost money. The strip compares the cost of its runs with a usual run of that flow. A short strip means a steady cost. The legend under the list names each color.
+**How predictable each flow is** has one row for each flow that cost money. The Predictability badge scores the run time, the tokens and the energy of its runs against a usual run of that flow. The worst of the three decides. Point at the badge to see why.
 
-| Color | What it means |
+| Badge | What it means |
 | --- | --- |
-| Green: **Steady** | Most runs cost within 20% of a usual run. |
-| Amber: **Varies** | Some runs cost a lot more or less than a usual run. |
-| Red: **Hard to predict** | Many runs cost over twice a usual run, or one cost over four times that. |
+| Green: **Steady** | Most runs stay within 20% of a usual run. |
+| Amber: **Varies** | Some runs take a lot more or less than a usual run. |
+| Red: **Hard to predict** | Many runs take over twice a usual run, or one takes over four times that. |
 
-Click a row to see what each step costs per run, and the ways to save on that flow.
-
-**Ways to save** lists the changes that your runs show, the biggest first:
+**Ways to save** lists the changes that your runs show, the biggest first. Each change says what it saves in money, energy and run time:
 
 *   **Fix the runs that do not finish.** A run that failed or stopped still cost money.
 *   **Check for work before the agents start.** Some runs found nothing to do, and still cost money.
@@ -292,12 +292,11 @@ Click a row to see what each step costs per run, and the ways to save on that fl
 
 #### Energy
 
-Energy is an estimate (≈) from the tokens of each model. Spend leads with a comparison. Point at it to see the energy in Wh.
+≈ marks an estimate. Energy of cloud models comes from public averages, not from a meter. Compare flows with it. Do not count on it. **Change the averages** opens **Settings → Energy**.
 
-*   **The Energy card** says whether these days are within your usual range. The usual range comes from the 3 weeks before, or the 3 months before for 30 days.
-*   **The ≈ Energy column** shows the share of a flow in the energy of all flows, for example "24% of all".
-*   **A way to save** also shows the share of the energy that it saves, for example "13% of energy".
-*   **Wait for a cleaner hour** lists the flows whose scheduled runs often started outside a cleaner hour. This saves no money. Open the flow, edit its schedule, and turn on **Wait for a cleaner hour**.
+*   **The Energy column** shows the energy of a flow, and under it the share of its runs that started in a cleaner hour. "measured" means a computer measured all of it.
+*   An estimated energy follows the tokens. So it never decides the Predictability badge alone. A measured energy can.
+*   **Also: let its runs wait for a cleaner hour** names a flow whose runs often started outside a cleaner hour. This saves no money. Open the flow, edit its schedule, and turn on **Wait for a cleaner hour**.
 
 ## Advanced
 
